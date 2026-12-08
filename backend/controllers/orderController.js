@@ -11,6 +11,9 @@ async function restoreStock(lines) {
 }
 
 export const createOrder = asyncHandler(async (req, res) => {
+  if (req.user.role !== 'customer') {
+    throw new AppError(403, 'Administrator accounts cannot place customer orders.');
+  }
   const { products, shippingAddress, paymentMethod } = req.body;
   const quantities = new Map();
   for (const line of products) {

@@ -4,6 +4,7 @@ import { calculateOrderTotals } from '../utils/orderTotals.js';
 import { normalizeKenyanPhone } from '../utils/phone.js';
 import { mpesaTimestamp } from '../config/paymentProviders.js';
 import getBaseUrl from '../utils/baseUrl.js';
+import { createOrder } from '../controllers/orderController.js';
 import bcrypt from 'bcryptjs';
 
 test('delivery is charged below the configured threshold and waived at the threshold', () => {
@@ -48,6 +49,15 @@ test('passwords are stored as bcrypt hashes and checked without exposing plainte
 
 test('M-Pesa timestamp uses the Daraja 14-digit timestamp format', () => {
   assert.match(mpesaTimestamp(), /^\d{14}$/);
+});
+
+test('administrator accounts are rejected before creating an order', async () => {
+  const error = await new Promise(resolve => {
+    createOrder({ user: { role: 'admin' } }, {}, resolve);
+  });
+
+  assert.equal(error.statusCode, 403);
+  assert.match(error.message, /cannot place customer orders/);
 });
 
 test('public base URL prefers explicit configuration and supports Render deployments', () => {

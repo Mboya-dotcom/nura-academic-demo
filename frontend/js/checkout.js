@@ -21,6 +21,11 @@
     return;
   }
 
+  if (user.role !== 'customer') {
+    root.innerHTML = '<div class="empty-state"><h2>Checkout is for customer accounts.</h2><p class="muted">Administrator accounts can manage the store but cannot place customer orders.</p><a class="button button-outline" href="/admin/dashboard.html">Go to admin dashboard</a></div>';
+    return;
+  }
+
   let currentLines;
   try {
     currentLines = await Promise.all(cart.map(async line => {
