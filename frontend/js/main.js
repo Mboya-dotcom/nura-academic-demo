@@ -1,0 +1,129 @@
+(function () {
+  const { api, getCart, escapeHtml, toast } = window.Store;
+  const path = location.pathname;
+
+  function header() {
+    const active = path === '/' || path.endsWith('/index.html') ? 'home'
+      : path.endsWith('/products.html') || path.endsWith('/product-details.html') ? 'shop' : '';
+    return `<div class="announcement">Thoughtful goods, made for everyday living · Free delivery over KES <span data-free-shipping-threshold>5,000</span></div>
+      <div class="container nav-inner">
+        <a class="brand" href="/index.html" aria-label="Nura home"><span class="brand-mark">N</span><span>NURA</span></a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation">☰</button>
+        <nav class="main-nav" id="primary-nav" aria-label="Main navigation">
+          <a href="/index.html" ${active === 'home' ? 'aria-current="page"' : ''}>Home</a>
+          <a href="/products.html" ${active === 'shop' ? 'aria-current="page"' : ''}>Shop</a>
+          <a href="/contact.html">Contact</a>
+          <a href="/profile.html" class="mobile-account">My account</a>
+        </nav>
+        <div class="nav-actions">
+          <a class="account-nav" href="/profile.html">Account</a>
+          <a class="cart-link" href="/cart.html" aria-label="Shopping cart">Bag <span class="cart-count" data-cart-count>0</span></a>
+        </div>
+      </div>`;
+  }
+
+  function footer() {
+    return `<div class="container">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <a class="brand" href="/index.html"><span class="brand-mark">N</span><span>NURA</span></a>
+          <p>Everyday objects, chosen with care. A considered collection for the way we live now.</p>
+        </div>
+        <div><h2 class="footer-title">Explore</h2><div class="footer-links"><a href="/products.html">All products</a><a href="/products.html?sort=popular">Popular picks</a><a href="/products.html?latest=true">New arrivals</a></div></div>
+        <div><h2 class="footer-title">Help</h2><div class="footer-links"><a href="/contact.html">Contact us</a><a href="/profile.html">Orders & account</a><a href="/cart.html">Shopping bag</a></div></div>
+        <div data-social-links><h2 class="footer-title">Follow along</h2><div class="footer-links"><a data-social="instagram" hidden href="/contact.html" target="_blank" rel="noopener noreferrer">Instagram</a><a data-social="pinterest" hidden href="/contact.html" target="_blank" rel="noopener noreferrer">Pinterest</a></div></div>
+      </div>
+      <div class="footer-bottom"><span>© ${new Date().getFullYear()} Nura. All rights reserved.</span><span>Secure checkout · M-Pesa · Card · Cash on delivery</span></div>
+    </div>`;
+  }
+
+  function updateCartCount() {
+    const count = getCart().reduce((sum, line) => sum + line.quantity, 0);
+    document.querySelectorAll('[data-cart-count]').forEach(node => { node.textContent = String(count); });
+  }
+
+  document.querySelectorAll('[data-site-header]').forEach(node => {
+    node.className = 'site-header';
+    node.innerHTML = header();
+  });
+  document.querySelectorAll('[data-site-footer]').forEach(node => {
+    node.className = 'site-footer';
+    node.innerHTML = footer();
+  });
+  updateCartCount();
+  window.addEventListener('cart:updated', updateCartCount);
+
+  document.addEventListener('click', event => {
+    const menuButton = event.target.closest('.menu-toggle');
+    if (menuButton) {
+      const nav = document.querySelector('#primary-nav');
+      const expanded = menuButton.getAttribute('aria-expanded') === 'true';
+      menuButton.setAttribute('aria-expanded', String(!expanded));
+      nav.classList.toggle('open', !expanded);
+    }
+    const addButton = event.target.closest('[data-add-product]');
+    if (addButton) {
+      const product = window.currentProducts?.find(item => item._id === addButton.dataset.addProduct);
+      if (product) {
+        window.Store.addToCart(product, 1);
+        toast(`${product.productName} added to your bag.`);
+      }
+    }
+    if (event.target.closest('[data-logout]')) {
+      api('/auth/logout', { method: 'POST' }).then(() => location.assign('/index.html')).catch(error => toast(error.message, 'error'));
+    }
+  });
+
+  api('/users/profile').then(({ user }) => {
+    document.querySelectorAll('.account-nav').forEach(node => {
+      node.textContent = `Hi, ${escapeHtml(user.fullName.split(' ')[0])}`;
+    });
+  }).catch(error => {
+    if (!error.message.includes('sign in')) console.error(error);
+  });
+
+  api('/config').then(config => {
+    document.querySelectorAll('[data-free-shipping-threshold]').forEach(node => {
+      node.textContent = new Intl.NumberFormat('en-KE').format(config.freeShippingThreshold);
+    });
+    const socialUrls = { instagram: config.instagramUrl, pinterest: config.pinterestUrl };
+    document.querySelectorAll('[data-social]').forEach(link => {
+      const url = socialUrls[link.dataset.social];
+      if (!url) return;
+      const parsed = new URL(url);
+      if (parsed.protocol !== 'https:') return;
+      link.href = parsed.href;
+      link.hidden = false;
+    });
+    document.querySelectorAll('[data-social-links]').forEach(container => {
+      container.hidden = !container.querySelector('[data-social]:not([hidden])');
+    });
+    document.querySelectorAll('[data-social-contact]').forEach(container => {
+      container.querySelectorAll('[data-social]').forEach(link => {
+        const url = socialUrls[link.dataset.social];
+        if (!url) return;
+        const parsed = new URL(url);
+        if (parsed.protocol !== 'https:') return;
+        link.href = parsed.href;
+        link.hidden = false;
+      });
+      container.hidden = !container.querySelector('[data-social]:not([hidden])');
+    });
+  }).catch(error => console.error(error));
+
+  document.querySelectorAll('[data-newsletter-form]').forEach(form => {
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const message = form.querySelector('[data-form-message]');
+      try {
+        await api('/newsletter', { method: 'POST', body: { email: form.elements.email.value } });
+        message.textContent = 'Thanks for joining. You are on the list.';
+        message.className = 'form-message success';
+        form.reset();
+      } catch (error) {
+        message.textContent = error.message;
+        message.className = 'form-message';
+      }
+    });
+  });
+})();

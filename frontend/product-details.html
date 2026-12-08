@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Product details from Nura.">
+  <title>Product details — Nura</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script defer src="/js/api.js"></script>
+  <script defer src="/js/main.js"></script>
+  <script defer src="/js/product-details.js"></script>
+</head>
+<body>
+  <header data-site-header></header>
+  <main class="container">
+    <div data-product-detail><p class="loading">Loading product…</p></div>
+    <section class="section">
+      <div class="section-heading"><div><span class="eyebrow">A few more to love</span><h2>You may also like</h2></div></div>
+      <div class="product-grid" data-related-products></div>
+    </section>
+    <section class="section">
+      <div class="section-heading"><div><span class="eyebrow">Verified customer feedback</span><h2>Reviews</h2></div></div>
+      <div class="reviews-list" data-product-reviews></div>
+      <form class="form-shell hidden" data-review-form>
+        <h2>Share your experience</h2>
+        <p class="form-note">Reviews are available to customers with a delivered order for this product.</p>
+        <div class="form-field"><label for="review-rating">Rating</label><select id="review-rating" name="rating" required><option value="5">5 — Excellent</option><option value="4">4 — Very good</option><option value="3">3 — Good</option><option value="2">2 — Fair</option><option value="1">1 — Poor</option></select></div>
+        <div class="form-field"><label for="review-comment">Your review</label><textarea id="review-comment" name="comment" minlength="5" maxlength="1200" required></textarea></div>
+        <button class="button" type="submit">Submit review</button>
+        <p class="form-message" data-review-message aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+  <footer data-site-footer></footer>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Get in touch with the Nura customer support team.">
+  <title>Contact Nura</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script defer src="/js/api.js"></script>
+  <script defer src="/js/main.js"></script>
+  <script defer src="/js/contact.js"></script>
+</head>
+<body>
+  <header data-site-header></header>
+  <main class="container">
+    <section class="page-intro"><span class="eyebrow">We are here to help</span><h1 class="page-title">Let's talk.</h1><p>Questions about a product, delivery, or an order? Send us a note and our team will be in touch.</p></section>
+    <div class="contact-grid">
+      <aside class="contact-panel">
+        <h2>Customer care</h2>
+        <p>Use the contact form and our support team will follow up using the email address you provide.</p>
+        <p><strong>Location</strong><br><span data-contact-location>Nairobi, Kenya</span></p>
+        <p><strong>Support email</strong><br><a data-support-email href="/contact.html">Use the contact form</a></p>
+        <p><strong>Phone</strong><br><a data-support-phone href="/contact.html">Use the contact form</a></p>
+        <p>We support deliveries across Kenya.</p>
+        <div class="footer-links" data-social-contact><a data-social="instagram" hidden href="/contact.html" target="_blank" rel="noopener noreferrer">Instagram</a><a data-social="pinterest" hidden href="/contact.html" target="_blank" rel="noopener noreferrer">Pinterest</a></div>
+      </aside>
+      <form class="contact-form" data-contact-form>
+        <h2>Send us a message</h2>
+        <div class="form-grid">
+          <div class="form-field"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" minlength="2" maxlength="100" required></div>
+          <div class="form-field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+          <div class="form-field full"><label for="subject">Subject</label><input id="subject" name="subject" minlength="3" maxlength="160" required></div>
+          <div class="form-field full"><label for="message">How can we help?</label><textarea id="message" name="message" minlength="10" maxlength="4000" required></textarea></div>
+        </div>
+        <p class="form-message" data-contact-message aria-live="polite"></p>
+        <button class="button" type="submit">Send message</button>
+      </form>
+    </div>
+  </main>
+  <footer data-site-footer></footer>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orders — Nura Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <link rel="stylesheet" href="/admin/css/admin.css">
+  <script defer src="/js/api.js"></script>
+  <script defer src="/admin/js/admin-common.js"></script>
+  <script defer src="/admin/js/orders.js"></script>
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="admin-sidebar"><a class="brand" href="/admin/dashboard.html"><span class="brand-mark">N</span><span>NURA</span></a><nav class="admin-nav" aria-label="Administration"><a href="/admin/dashboard.html">Dashboard</a><a href="/admin/products.html">Products</a><a class="active" href="/admin/orders.html">Orders</a><a href="/admin/users.html">Customers</a><a href="/admin/payments.html">Payments</a><a href="/">View store</a></nav></aside>
+    <main class="admin-main">
+      <header class="admin-topbar"><div><span class="eyebrow">Fulfilment</span><h1>Orders</h1></div><button class="button button-outline button-small" type="button" data-admin-logout>Sign out</button></header>
+      <div data-admin-error></div>
+      <div class="admin-toolbar"><span class="admin-status" data-order-count></span><button class="button button-outline button-small" type="button" data-refresh-orders>Refresh</button></div>
+      <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Order status</th><th>Actions</th></tr></thead><tbody data-admin-orders><tr><td colspan="7">Loading orders…</td></tr></tbody></table></div>
+    </main>
+  </div>
+</body>
+</html>

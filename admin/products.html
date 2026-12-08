@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Products — Nura Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <link rel="stylesheet" href="/admin/css/admin.css">
+  <script defer src="/js/api.js"></script>
+  <script defer src="/admin/js/admin-common.js"></script>
+  <script defer src="/admin/js/products.js"></script>
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="admin-sidebar"><a class="brand" href="/admin/dashboard.html"><span class="brand-mark">N</span><span>NURA</span></a><nav class="admin-nav" aria-label="Administration"><a href="/admin/dashboard.html">Dashboard</a><a class="active" href="/admin/products.html">Products</a><a href="/admin/orders.html">Orders</a><a href="/admin/users.html">Customers</a><a href="/admin/payments.html">Payments</a><a href="/">View store</a></nav></aside>
+    <main class="admin-main">
+      <header class="admin-topbar"><div><span class="eyebrow">Catalogue</span><h1>Products</h1></div><button class="button button-outline button-small" type="button" data-admin-logout>Sign out</button></header>
+      <div data-admin-error></div>
+      <section class="admin-form">
+        <div class="admin-section-head"><h2 data-product-form-title>Add a product</h2><button class="button button-outline button-small" type="button" data-reset-product>New product</button></div>
+        <form data-product-form>
+          <div class="admin-form-grid">
+            <div class="form-field"><label for="productName">Product name</label><input id="productName" name="productName" minlength="2" maxlength="160" required></div>
+            <div class="form-field"><label for="price">Price (KES)</label><input id="price" name="price" type="number" min="0" step="0.01" required></div>
+            <div class="form-field"><label for="category">Category</label><select id="category" name="category" required></select></div>
+            <div class="form-field"><label for="stock">Stock quantity</label><input id="stock" name="stock" type="number" min="0" step="1" required></div>
+            <div class="form-field full"><label for="description">Description</label><textarea id="description" name="description" minlength="10" maxlength="5000" required></textarea></div>
+            <div class="form-field full"><label for="specifications">Specifications <span class="muted">(one name: value per line)</span></label><textarea id="specifications" name="specifications" maxlength="2000" placeholder="Material: Glazed stoneware&#10;Care: Hand wash"></textarea></div>
+            <div class="form-field"><label for="image">Image URL <span class="muted">(or upload below)</span></label><input id="image" name="image" type="url" placeholder="https://…"></div>
+            <div class="form-field"><label for="imageFile">Upload image (JPEG, PNG, WebP, AVIF · max 5 MB)</label><input id="imageFile" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></div>
+          </div>
+          <div class="admin-checks"><label><input type="checkbox" name="isFeatured"> Featured</label><label><input type="checkbox" name="isNewArrival" checked> New arrival</label><label><input type="checkbox" name="isActive" checked> Active</label></div>
+          <p class="form-message" data-product-message role="alert"></p>
+          <div class="admin-form-actions"><button class="button button-small" type="submit">Save product</button></div>
+        </form>
+      </section>
+      <section class="admin-form">
+        <h2>Add category</h2>
+        <form class="inline-actions" data-category-form><input class="field" name="categoryName" minlength="2" maxlength="80" placeholder="Category name" required><input class="field" name="description" maxlength="500" placeholder="Short description"><button class="button button-small" type="submit">Add category</button></form>
+        <p class="form-message" data-category-message aria-live="polite"></p>
+      </section>
+      <div class="admin-toolbar"><h2>Catalogue</h2><input class="field" data-product-search type="search" placeholder="Filter products"></div>
+      <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead><tbody data-admin-products><tr><td colspan="6">Loading products…</td></tr></tbody></table></div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse the complete Nura collection of home, accessories, and personal-care goods.">
+  <title>Shop the collection — Nura</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script defer src="/js/api.js"></script>
+  <script defer src="/js/main.js"></script>
+  <script defer src="/js/products.js"></script>
+</head>
+<body>
+  <header data-site-header></header>
+  <main class="container">
+    <section class="page-intro">
+      <span class="eyebrow">The Nura collection</span>
+      <h1 class="page-title">Things to live with.</h1>
+      <p>Useful, beautiful pieces for home, daily routines, and everything in between.</p>
+    </section>
+    <section aria-label="Product catalogue">
+      <form class="catalog-toolbar" data-catalog-form>
+        <div class="catalog-controls">
+          <label class="hidden" for="product-search">Search products</label>
+          <input class="field search-field" id="product-search" name="search" type="search" placeholder="Search the collection">
+          <label class="hidden" for="category-filter">Filter by category</label>
+          <select class="select" id="category-filter" name="category"><option value="">All categories</option></select>
+          <label class="hidden" for="sort-products">Sort products</label>
+          <select class="select" id="sort-products" name="sort">
+            <option value="newest">Newest</option>
+            <option value="popular">Most popular</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="name">Name</option>
+          </select>
+          <label class="hidden" for="availability-filter">Filter by availability</label>
+          <select class="select" id="availability-filter" name="availability">
+            <option value="">All availability</option>
+            <option value="in-stock">In stock</option>
+            <option value="out-of-stock">Out of stock</option>
+          </select>
+        </div>
+        <span class="muted" data-result-count aria-live="polite"></span>
+      </form>
+      <div class="product-grid" data-product-list><p class="loading">Loading the collection…</p></div>
+      <nav class="pagination" data-pagination aria-label="Product pages"></nav>
+    </section>
+  </main>
+  <footer data-site-footer></footer>
+</body>
+</html>

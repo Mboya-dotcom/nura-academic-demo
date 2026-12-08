@@ -1,0 +1,26 @@
+.admin-main > .muted { margin-top: -14px; }
+.admin-section { margin: 22px 0 30px; }
+.admin-section-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+.admin-section-head h2 { margin: 0; font-size: 1.15rem; }
+.admin-status { color: var(--muted); font-size: .82rem; }
+.admin-error { padding: 18px; border: 1px solid #e5b9b5; background: #fff3f1; color: var(--danger); }
+.admin-product-image { width: 48px; height: 48px; object-fit: cover; background: #eee; }
+.admin-product-name { display: flex; align-items: center; gap: 11px; }
+.admin-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.admin-toolbar .field { min-width: 240px; }
+.admin-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.admin-form-grid .form-field.full { grid-column: 1 / -1; }
+.admin-form-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 15px; }
+.admin-checks { display: flex; flex-wrap: wrap; gap: 17px; align-items: center; }
+.admin-checks label { display: inline-flex; align-items: center; gap: 7px; font-size: .88rem; }
+.admin-order-products { max-width: 340px; white-space: normal !important; color: var(--muted); }
+.admin-login-card { width: min(460px, calc(100% - 32px)); margin: 15vh auto; padding: 30px; border: 1px solid var(--line); background: #fff; text-align: center; }
+.admin-login-card h1 { margin-top: 0; }
+.admin-login-card .button { margin-top: 12px; }
+
+@media (max-width: 740px) {
+  .admin-form-grid { grid-template-columns: 1fr; }
+  .admin-form-grid .form-field.full { grid-column: auto; }
+  .admin-topbar { align-items: flex-start; flex-direction: column; }
+  .admin-section-head { align-items: flex-start; flex-direction: column; }
+}
