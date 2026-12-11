@@ -5,6 +5,10 @@ import { normalizeKenyanPhone } from '../utils/phone.js';
 import { mpesaTimestamp } from '../config/paymentProviders.js';
 import getBaseUrl from '../utils/baseUrl.js';
 import { createOrder } from '../controllers/orderController.js';
+import { initiatePayment } from '../controllers/paymentController.js';
+import Order from '../models/Order.js';
+import Payment from '../models/Payment.js';
+import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
 test('delivery is charged below the configured threshold and waived at the threshold', () => {
@@ -58,6 +62,65 @@ test('administrator accounts are rejected before creating an order', async () =>
 
   assert.equal(error.statusCode, 403);
   assert.match(error.message, /cannot place customer orders/);
+});
+
+test('demo payments complete online orders without contacting a payment provider', async t => {
+  const originalDemoPaymentsEnabled = process.env.DEMO_PAYMENTS_ENABLED;
+  process.env.DEMO_PAYMENTS_ENABLED = 'true';
+  t.after(() => {
+    if (originalDemoPaymentsEnabled === undefined) delete process.env.DEMO_PAYMENTS_ENABLED;
+    else process.env.DEMO_PAYMENTS_ENABLED = originalDemoPaymentsEnabled;
+  });
+
+  const order = {
+    _id: new mongoose.Types.ObjectId(),
+    userId: new mongoose.Types.ObjectId(),
+    paymentMethod: 'card',
+    paymentStatus: 'pending',
+    orderStatus: 'pending',
+    totalAmount: 1250
+  };
+  const savedPayments = [];
+  t.mock.method(Order, 'findOne', async () => order);
+  t.mock.method(Order, 'findOneAndUpdate', async (_filter, update) => {
+    Object.assign(order, update.$set);
+    return order;
+  });
+  t.mock.method(Payment.prototype, 'save', async function () {
+    savedPayments.push({
+      paymentStatus: this.paymentStatus,
+      transactionReference: this.transactionReference
+    });
+    return this;
+  });
+
+  const response = {
+    statusCode: null,
+    body: null,
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(body) {
+      this.body = body;
+      return this;
+    }
+  };
+  let nextError;
+  await initiatePayment(
+    { body: { orderId: order._id }, user: { _id: order.userId } },
+    response,
+    error => { nextError = error; }
+  );
+
+  assert.equal(nextError, undefined);
+  assert.equal(response.statusCode, 201);
+  assert.equal(response.body.demo, true);
+  assert.match(response.body.message, /No real payment was taken/);
+  assert.equal(order.paymentStatus, 'paid');
+  assert.equal(order.orderStatus, 'processing');
+  assert.deepEqual(savedPayments.map(payment => payment.paymentStatus), ['pending', 'paid']);
+  assert.match(savedPayments[1].transactionReference, /^DEMO-/);
 });
 
 test('public base URL prefers explicit configuration and supports Render deployments', () => {

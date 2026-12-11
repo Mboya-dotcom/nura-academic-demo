@@ -1,28 +1,35 @@
 (async function () {
-  const { api, getCart, saveCart, escapeHtml, money } = window.Store;
+  const { api, getCurrentUser, getCart, saveCart, escapeHtml, money } = window.Store;
   const root = document.querySelector('[data-checkout-root]');
+  let user;
+  try {
+    user = await getCurrentUser();
+  } catch (error) {
+    root.innerHTML = `<div class="empty-state"><h2>Secure checkout is unavailable.</h2><p>${escapeHtml(error.message)}</p><a class="button button-outline" href="/checkout.html">Try again</a></div>`;
+    return;
+  }
+  if (user?.role === 'admin') {
+    location.replace('/admin/dashboard.html');
+    return;
+  }
+
   const cart = getCart();
   if (!cart.length) {
     root.innerHTML = '<div class="empty-state"><h2>Your bag is empty.</h2><a class="button" href="/products.html">Browse products</a></div>';
     return;
   }
 
-  let user;
-  let config;
-  try {
-    [{ user }, config] = await Promise.all([api('/users/profile'), api('/config')]);
-  } catch (error) {
-    if (error.status !== 401) {
-      root.innerHTML = `<div class="empty-state"><h2>Secure checkout is unavailable.</h2><p>${escapeHtml(error.message)}</p><a class="button button-outline" href="/checkout.html">Try again</a></div>`;
-      return;
-    }
+  if (!user) {
     const returnTo = encodeURIComponent(`${location.pathname}${location.search}`);
     root.innerHTML = `<div class="empty-state"><h2>Sign in to continue.</h2><p class="muted">Your bag will be here when you return.</p><a class="button" href="/login.html?returnTo=${returnTo}">Sign in</a><p class="form-note">New to Nura? <a class="text-link" href="/register.html?returnTo=${returnTo}">Create an account</a></p></div>`;
     return;
   }
 
-  if (user.role !== 'customer') {
-    root.innerHTML = '<div class="empty-state"><h2>Checkout is for customer accounts.</h2><p class="muted">Administrator accounts can manage the store but cannot place customer orders.</p><a class="button button-outline" href="/admin/dashboard.html">Go to admin dashboard</a></div>';
+  let config;
+  try {
+    config = await api('/config');
+  } catch (error) {
+    root.innerHTML = `<div class="empty-state"><h2>Secure checkout is unavailable.</h2><p>${escapeHtml(error.message)}</p><a class="button button-outline" href="/checkout.html">Try again</a></div>`;
     return;
   }
 
@@ -57,9 +64,10 @@
       </section>
       <section class="checkout-section">
         <h2>Payment method</h2>
+        ${config.demoPaymentsEnabled ? '<p class="form-note demo-payment-notice">Demo payment mode is active. Card and M-Pesa choices are simulated; no provider is contacted and no money is charged.</p>' : ''}
         <div class="payment-options">
-          <label class="payment-option"><input type="radio" name="paymentMethod" value="mpesa" required><span><strong>M-Pesa</strong><small>Approve a secure payment prompt on your phone.</small></span></label>
-          <label class="payment-option"><input type="radio" name="paymentMethod" value="card"><span><strong>Card</strong><small>Secure card checkout hosted by Stripe. Card details never reach this store.</small></span></label>
+          <label class="payment-option"><input type="radio" name="paymentMethod" value="mpesa" required><span><strong>${config.demoPaymentsEnabled ? 'M-Pesa (demo)' : 'M-Pesa'}</strong><small>${config.demoPaymentsEnabled ? 'Simulated payment; no phone prompt or charge is sent.' : 'Approve a secure payment prompt on your phone.'}</small></span></label>
+          <label class="payment-option"><input type="radio" name="paymentMethod" value="card"><span><strong>${config.demoPaymentsEnabled ? 'Card (demo)' : 'Card'}</strong><small>${config.demoPaymentsEnabled ? 'Simulated payment; no card details or charge are processed.' : 'Secure card checkout hosted by Stripe. Card details never reach this store.'}</small></span></label>
           <label class="payment-option"><input type="radio" name="paymentMethod" value="cod"><span><strong>Cash on delivery</strong><small>Pay when your order arrives.</small></span></label>
         </div>
       </section>
@@ -98,6 +106,10 @@
       }
       try {
         const payment = await api('/payments', { method: 'POST', body: { orderId: order._id } });
+        if (payment.demo) {
+          location.assign(`/order-success.html?orderId=${encodeURIComponent(order._id)}&demoPayment=true`);
+          return;
+        }
         if (payment.checkoutUrl) {
           location.assign(payment.checkoutUrl);
           return;

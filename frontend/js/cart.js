@@ -1,5 +1,5 @@
 (async function () {
-  const { api, getCart, saveCart, escapeHtml, money, toast } = window.Store;
+  const { api, getCurrentUser, getCart, saveCart, escapeHtml, money, toast } = window.Store;
   const root = document.querySelector('[data-cart-root]');
   let config = { shippingFee: 350, freeShippingThreshold: 5000 };
   let lines = getCart();
@@ -87,6 +87,11 @@
   });
 
   try {
+    const user = await getCurrentUser();
+    if (user?.role === 'admin') {
+      location.replace('/admin/dashboard.html');
+      return;
+    }
     [config] = await Promise.all([api('/config')]);
     await refreshProducts();
     saveCart(lines.filter(line => line.available));

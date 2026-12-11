@@ -3,6 +3,7 @@
   const root = document.querySelector('[data-order-status]');
   const params = new URLSearchParams(location.search);
   const orderId = params.get('orderId');
+  const demoPayment = params.get('demoPayment') === 'true';
   if (!orderId) {
     root.innerHTML = '<h1>Order status unavailable</h1><p class="muted">Sign in to view your recent orders.</p><a class="button" href="/profile.html">Go to my account</a>';
     return;
@@ -17,7 +18,7 @@
       const paymentError = params.get('paymentError');
       root.innerHTML = `<span class="eyebrow">${paid || cod ? 'Thank you' : 'Order received'}</span>
         <h1>${paid ? 'Payment confirmed.' : cod ? 'Your order is placed.' : 'Payment pending.'}</h1>
-        <p>${paid ? 'Your payment was confirmed by the payment provider.' : cod ? 'Your cash-on-delivery order has been recorded. Payment remains due on delivery.' : 'We are waiting for confirmation from the payment provider. This page updates as soon as we receive it.'}</p>
+        <p>${paid ? demoPayment ? 'Demo payment completed. No real payment was taken.' : 'Your payment was confirmed.' : cod ? 'Your cash-on-delivery order has been recorded. Payment remains due on delivery.' : 'We are waiting for confirmation from the payment provider. This page updates as soon as we receive it.'}</p>
         <div class="order-card">
           <div class="order-card-head"><strong>Order ${escapeHtml(order._id.slice(-8).toUpperCase())}</strong><span class="status-pill ${escapeHtml(order.orderStatus)}">${escapeHtml(order.orderStatus)}</span></div>
           ${order.products.map(item => `<div class="summary-row"><span>${escapeHtml(item.productName)} × ${item.quantity}</span><strong>${money(item.unitPrice * item.quantity)}</strong></div>`).join('')}
@@ -33,9 +34,13 @@
       if (retry) {
         retry.addEventListener('click', async () => {
           retry.disabled = true;
-          retry.textContent = 'Connecting to payment provider…';
+          retry.textContent = 'Processing payment…';
           try {
             const result = await api('/payments', { method: 'POST', body: { orderId } });
+            if (result.demo) {
+              location.assign(`/order-success.html?orderId=${encodeURIComponent(orderId)}&demoPayment=true`);
+              return;
+            }
             if (result.checkoutUrl) location.assign(result.checkoutUrl);
             else {
               retry.textContent = 'M-Pesa prompt sent — check your phone';

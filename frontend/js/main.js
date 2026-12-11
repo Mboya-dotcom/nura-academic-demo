@@ -13,11 +13,11 @@
           <a href="/index.html" ${active === 'home' ? 'aria-current="page"' : ''}>Home</a>
           <a href="/products.html" ${active === 'shop' ? 'aria-current="page"' : ''}>Shop</a>
           <a href="/contact.html">Contact</a>
-          <a href="/profile.html" class="mobile-account">My account</a>
+          <a href="/profile.html" class="mobile-account" data-account-link data-guest-label="My account">My account</a>
         </nav>
         <div class="nav-actions">
-          <a class="account-nav" href="/profile.html">Account</a>
-          <a class="cart-link" href="/cart.html" aria-label="Shopping cart">Bag <span class="cart-count" data-cart-count>0</span></a>
+          <a class="account-nav" href="/profile.html" data-account-link data-guest-label="Account">Account</a>
+          <a class="cart-link" href="/cart.html" aria-label="Shopping cart" data-shopping-bag hidden>Bag <span class="cart-count" data-cart-count>0</span></a>
         </div>
       </div>`;
   }
@@ -30,10 +30,10 @@
           <p>Everyday objects, chosen with care. A considered collection for the way we live now.</p>
         </div>
         <div><h2 class="footer-title">Explore</h2><div class="footer-links"><a href="/products.html">All products</a><a href="/products.html?sort=popular">Popular picks</a><a href="/products.html?latest=true">New arrivals</a></div></div>
-        <div><h2 class="footer-title">Help</h2><div class="footer-links"><a href="/contact.html">Contact us</a><a href="/profile.html">Orders & account</a><a href="/cart.html">Shopping bag</a></div></div>
+        <div><h2 class="footer-title">Help</h2><div class="footer-links"><a href="/contact.html">Contact us</a><a href="/profile.html" data-account-link data-guest-label="Orders & account">Orders & account</a><a href="/cart.html" data-shopping-bag hidden>Shopping bag</a></div></div>
         <div data-social-links><h2 class="footer-title">Follow along</h2><div class="footer-links"><a data-social="instagram" hidden href="/contact.html" target="_blank" rel="noopener noreferrer">Instagram</a><a data-social="pinterest" hidden href="/contact.html" target="_blank" rel="noopener noreferrer">Pinterest</a></div></div>
       </div>
-      <div class="footer-bottom"><span>© ${new Date().getFullYear()} Nura. All rights reserved.</span><span>Secure checkout · M-Pesa · Card · Cash on delivery</span></div>
+      <div class="footer-bottom"><span>© ${new Date().getFullYear()} Nura. All rights reserved.</span><span data-payment-disclosure>Secure checkout · M-Pesa · Card · Cash on delivery</span></div>
     </div>`;
   }
 
@@ -82,10 +82,16 @@
   });
 
   window.Store.getCurrentUser().then(user => {
+    const dashboardPath = user?.role === 'admin' ? '/admin/dashboard.html' : '/profile.html';
+    document.querySelectorAll('[data-account-link]').forEach(node => {
+      node.href = user ? dashboardPath : '/profile.html';
+      node.textContent = user ? 'Dashboard' : node.dataset.guestLabel;
+    });
+    document.querySelectorAll('[data-shopping-bag]').forEach(node => {
+      node.hidden = user?.role === 'admin';
+    });
     if (user) {
-      document.querySelectorAll('.account-nav').forEach(node => {
-        node.textContent = `Hi, ${escapeHtml(user.fullName.split(' ')[0])}`;
-      });
+      document.querySelectorAll('.account-nav').forEach(node => { node.title = `Signed in as ${escapeHtml(user.fullName)}`; });
     }
     window.Store.applyCartPermissions();
   }).catch(error => {
@@ -96,6 +102,11 @@
   api('/config').then(config => {
     document.querySelectorAll('[data-free-shipping-threshold]').forEach(node => {
       node.textContent = new Intl.NumberFormat('en-KE').format(config.freeShippingThreshold);
+    });
+    document.querySelectorAll('[data-payment-disclosure]').forEach(node => {
+      node.textContent = config.demoPaymentsEnabled
+        ? 'Demo payments · No real charges'
+        : 'Secure checkout · M-Pesa · Card · Cash on delivery';
     });
     const socialUrls = { instagram: config.instagramUrl, pinterest: config.pinterestUrl };
     document.querySelectorAll('[data-social]').forEach(link => {

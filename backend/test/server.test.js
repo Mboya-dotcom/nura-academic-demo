@@ -12,11 +12,17 @@ test('HTTP app serves the storefront and keeps admin pages behind authentication
   });
   const address = server.address();
   const origin = `http://127.0.0.1:${address.port}`;
+  const originalDemoPaymentsEnabled = process.env.DEMO_PAYMENTS_ENABLED;
 
   try {
     const health = await fetch(`${origin}/api/health`);
     assert.equal(health.status, 200);
     assert.deepEqual(await health.json(), { status: 'ok' });
+
+    process.env.DEMO_PAYMENTS_ENABLED = 'true';
+    const config = await fetch(`${origin}/api/config`);
+    assert.equal(config.status, 200);
+    assert.equal((await config.json()).demoPaymentsEnabled, true);
 
     const storefront = await fetch(`${origin}/`);
     assert.equal(storefront.status, 200);
@@ -30,6 +36,8 @@ test('HTTP app serves the storefront and keeps admin pages behind authentication
     assert.equal(adminPage.status, 401);
     assert.deepEqual(await adminPage.json(), { error: 'Please sign in to continue.' });
   } finally {
+    if (originalDemoPaymentsEnabled === undefined) delete process.env.DEMO_PAYMENTS_ENABLED;
+    else process.env.DEMO_PAYMENTS_ENABLED = originalDemoPaymentsEnabled;
     await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
   }
 });

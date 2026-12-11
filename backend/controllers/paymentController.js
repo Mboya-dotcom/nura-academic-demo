@@ -18,12 +18,52 @@ async function postMpesa(path, body) {
   return data;
 }
 
+async function simulateDemoPayment(order, userId, res) {
+  const payment = new Payment({
+    orderId: order._id,
+    userId,
+    amount: order.totalAmount,
+    paymentMethod: order.paymentMethod
+  });
+  await payment.save();
+
+  const updatedOrder = await Order.findOneAndUpdate(
+    {
+      _id: order._id,
+      userId,
+      orderStatus: 'pending',
+      paymentStatus: order.paymentStatus
+    },
+    { $set: { paymentStatus: 'paid', orderStatus: 'processing' } },
+    { new: true }
+  );
+  if (!updatedOrder) {
+    payment.paymentStatus = 'failed';
+    await payment.save();
+    throw new AppError(409, 'This order changed before demo payment could be completed.');
+  }
+
+  payment.paymentStatus = 'paid';
+  payment.transactionReference = `DEMO-${payment._id.toString()}`;
+  await payment.save();
+  res.status(201).json({
+    paymentId: payment._id,
+    demo: true,
+    message: 'Demo payment completed. No real payment was taken.'
+  });
+}
+
 export const initiatePayment = asyncHandler(async (req, res) => {
   const { orderId } = req.body;
   let order = await Order.findOne({ _id: orderId, userId: req.user._id });
   if (!order) throw new AppError(404, 'Order not found.');
   if (!['card', 'mpesa'].includes(order.paymentMethod)) throw new AppError(400, 'This order does not require an online payment.');
   if (!['pending', 'failed'].includes(order.paymentStatus) || order.orderStatus !== 'pending') throw new AppError(409, 'This order is not awaiting payment.');
+  if (process.env.DEMO_PAYMENTS_ENABLED === 'true') {
+    await simulateDemoPayment(order, req.user._id, res);
+    return;
+  }
+
   const pendingPayment = await Payment.findOne({ orderId: order._id, paymentStatus: 'pending' });
   let stripe;
   let mpesaPhone;

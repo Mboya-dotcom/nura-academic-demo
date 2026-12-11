@@ -78,6 +78,7 @@ export function configureApp() {
     currency: 'KES',
     shippingFee: Number(process.env.SHIPPING_FEE_KES || 350),
     freeShippingThreshold: Number(process.env.FREE_SHIPPING_THRESHOLD_KES || 5000),
+    demoPaymentsEnabled: process.env.DEMO_PAYMENTS_ENABLED === 'true',
     supportEmail: process.env.STORE_SUPPORT_EMAIL || '',
     supportPhone: process.env.STORE_SUPPORT_PHONE || '',
     businessLocation: process.env.STORE_LOCATION || 'Nairobi, Kenya',
