@@ -62,11 +62,18 @@
       nav.classList.toggle('open', !expanded);
     }
     const addButton = event.target.closest('[data-add-product]');
-    if (addButton) {
+    if (addButton && !addButton.disabled) {
       const product = window.currentProducts?.find(item => item._id === addButton.dataset.addProduct);
       if (product) {
-        window.Store.addToCart(product, 1);
-        toast(`${product.productName} added to your bag.`);
+        addButton.disabled = true;
+        window.Store.addToCart(product, 1).then(added => {
+          if (added) toast(`${product.productName} added to your bag.`);
+          else toast('Administrator accounts cannot add items to the bag.', 'error');
+        }).catch(error => {
+          toast(error.message, 'error');
+        }).finally(() => {
+          addButton.disabled = product.stock < 1 || window.Store.isAdmin();
+        });
       }
     }
     if (event.target.closest('[data-logout]')) {
@@ -74,13 +81,17 @@
     }
   });
 
-  api('/users/profile').then(({ user }) => {
-    document.querySelectorAll('.account-nav').forEach(node => {
-      node.textContent = `Hi, ${escapeHtml(user.fullName.split(' ')[0])}`;
-    });
+  window.Store.getCurrentUser().then(user => {
+    if (user) {
+      document.querySelectorAll('.account-nav').forEach(node => {
+        node.textContent = `Hi, ${escapeHtml(user.fullName.split(' ')[0])}`;
+      });
+    }
+    window.Store.applyCartPermissions();
   }).catch(error => {
-    if (!error.message.includes('sign in')) console.error(error);
+    console.error(error);
   });
+  document.addEventListener('user:resolved', () => window.Store.applyCartPermissions());
 
   api('/config').then(config => {
     document.querySelectorAll('[data-free-shipping-threshold]').forEach(node => {

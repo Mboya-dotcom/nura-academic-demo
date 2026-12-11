@@ -1,5 +1,8 @@
 (function () {
   const cartKey = 'nura-store-cart';
+  let currentUserPromise;
+  let currentUser;
+  let userResolved = false;
 
   async function api(path, options) {
     const config = { credentials: 'include', ...options, headers: { ...(options?.headers || {}) } };
@@ -19,6 +22,31 @@
     return payload;
   }
 
+  function getCurrentUser() {
+    if (!currentUserPromise) {
+      currentUserPromise = api('/users/profile').then(({ user }) => {
+        currentUser = user;
+        userResolved = true;
+        document.dispatchEvent(new CustomEvent('user:resolved'));
+        return user;
+      }).catch(error => {
+        if (error.status === 401) {
+          currentUser = null;
+          userResolved = true;
+          document.dispatchEvent(new CustomEvent('user:resolved'));
+          return null;
+        }
+        currentUserPromise = null;
+        throw error;
+      });
+    }
+    return currentUserPromise;
+  }
+
+  function isAdmin() {
+    return userResolved && currentUser?.role === 'admin';
+  }
+
   function getCart() {
     try {
       const saved = JSON.parse(localStorage.getItem(cartKey) || '[]');
@@ -34,7 +62,10 @@
     window.dispatchEvent(new CustomEvent('cart:updated'));
   }
 
-  function addToCart(product, quantity) {
+  async function addToCart(product, quantity) {
+    const user = await getCurrentUser();
+    if (user?.role === 'admin') return false;
+
     const cart = getCart();
     const existing = cart.find(line => line.productId === product._id);
     const nextQuantity = Math.min(product.stock, (existing?.quantity || 0) + quantity);
@@ -48,6 +79,20 @@
       stock: product.stock
     });
     saveCart(cart);
+    return true;
+  }
+
+  function applyCartPermissions(root = document) {
+    if (!userResolved) return;
+    root.querySelectorAll('[data-add-product], [data-detail-add]').forEach(button => {
+      const outOfStock = button.dataset.outOfStock === 'true';
+      button.disabled = outOfStock || isAdmin();
+      if (isAdmin()) {
+        button.setAttribute('aria-label', 'Administrator accounts cannot add items to the bag');
+      } else {
+        button.setAttribute('aria-label', outOfStock ? 'Out of stock' : 'Add to cart');
+      }
+    });
   }
 
   function escapeHtml(value) {
@@ -95,11 +140,11 @@
         <div class="product-card-bottom">
           <span class="price">${money(product.price)}</span>
           ${rating}
-          <button class="add-cart" type="button" data-add-product="${escapeHtml(product._id)}" ${disabled}>+</button>
+          <button class="add-cart" type="button" data-add-product="${escapeHtml(product._id)}" data-out-of-stock="${product.stock < 1}" ${disabled}>+</button>
         </div>
       </div>
     </article>`;
   }
 
-  window.Store = { api, getCart, saveCart, addToCart, escapeHtml, money, toast, productCard };
+  window.Store = { api, getCurrentUser, isAdmin, getCart, saveCart, addToCart, applyCartPermissions, escapeHtml, money, toast, productCard };
 })();

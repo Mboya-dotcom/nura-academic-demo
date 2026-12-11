@@ -127,6 +127,9 @@ button { cursor: pointer; }
 .form-field.full { grid-column: 1 / -1; }
 .form-field label { font-size: .83rem; font-weight: 750; }
 .form-field input, .form-field select, .form-field textarea { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #d9ded6; border-radius: 3px; background: #fff; }
+.password-input-wrap { position: relative; }
+.password-input-wrap input { padding-right: 68px; }
+.password-toggle { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); padding: 5px 0; border: 0; background: transparent; color: var(--forest); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
 .form-field textarea { min-height: 130px; resize: vertical; }
 .form-field input:focus, .form-field select:focus, .form-field textarea:focus, .field:focus, .select:focus { outline: 2px solid rgb(36 78 61 / 24%); border-color: var(--forest); }
 .form-actions { display: grid; gap: 12px; margin-top: 21px; }

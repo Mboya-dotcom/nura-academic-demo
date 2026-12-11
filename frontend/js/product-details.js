@@ -38,7 +38,7 @@
               <output data-quantity>1</output>
               <button type="button" data-quantity-up aria-label="Increase quantity">+</button>
             </div>
-            <button class="button" type="button" data-detail-add ${product.stock < 1 ? 'disabled' : ''}>Add to bag</button>
+            <button class="button" type="button" data-detail-add data-out-of-stock="${product.stock < 1}" aria-label="${product.stock < 1 ? 'Out of stock' : 'Add to cart'}" ${product.stock < 1 ? 'disabled' : ''}>Add to bag</button>
           </div>
           <ul class="spec-list">${product.specifications?.length
             ? product.specifications.map(item => `<li><strong>${escapeHtml(item.name)}:</strong> ${escapeHtml(item.value)}</li>`).join('')
@@ -47,15 +47,26 @@
         </div>
       </div>`;
     document.querySelector('[data-related-products]').innerHTML = related.length ? related.map(productCard).join('') : '<p class="muted">More pieces are on the way.</p>';
+    window.Store.applyCartPermissions(target);
+    window.Store.applyCartPermissions(document.querySelector('[data-related-products]'));
     showReviews(reviews);
 
     let quantity = 1;
     const output = target.querySelector('[data-quantity]');
     target.querySelector('[data-quantity-down]').addEventListener('click', () => { quantity = Math.max(1, quantity - 1); output.value = String(quantity); output.textContent = String(quantity); });
     target.querySelector('[data-quantity-up]').addEventListener('click', () => { quantity = Math.min(product.stock, quantity + 1); output.value = String(quantity); output.textContent = String(quantity); });
-    target.querySelector('[data-detail-add]').addEventListener('click', () => {
-      window.Store.addToCart(product, quantity);
-      toast(`${product.productName} added to your bag.`);
+    target.querySelector('[data-detail-add]').addEventListener('click', async event => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      try {
+        const added = await window.Store.addToCart(product, quantity);
+        if (added) toast(`${product.productName} added to your bag.`);
+        else toast('Administrator accounts cannot add items to the bag.', 'error');
+      } catch (error) {
+        toast(error.message, 'error');
+      } finally {
+        button.disabled = product.stock < 1 || window.Store.isAdmin();
+      }
     });
 
     try {

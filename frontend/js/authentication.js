@@ -2,6 +2,16 @@
   const form = document.querySelector('[data-auth-form]');
   const message = form.querySelector('[data-auth-message]');
   const returnParam = new URLSearchParams(location.search).get('returnTo');
+  const passwordToggle = form.querySelector('[data-password-toggle]');
+
+  passwordToggle?.addEventListener('click', () => {
+    const password = form.elements.password;
+    const visible = password.type === 'password';
+    password.type = visible ? 'text' : 'password';
+    passwordToggle.textContent = visible ? 'Hide' : 'Show';
+    passwordToggle.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+    passwordToggle.setAttribute('aria-pressed', String(visible));
+  });
 
   function safeReturnPath(value) {
     if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return '/profile.html';
